@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#142b40"><title>Поиск склада</title>
+<style>
+:root{--bg:#f2f5f8;--panel:#fff;--ink:#18232e;--muted:#667482;--line:#dce3e9;--accent:#1f5b8d;--navy:#142b40}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{background:var(--navy);color:white;padding:22px max(16px,calc((100vw - 900px)/2))}h1{font-size:25px;margin:0 0 5px}header p{margin:0;color:#c7d5e1;font-size:14px}main{max-width:900px;margin:22px auto;padding:0 14px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #13283a08}.panel h2{font-size:19px;margin:0 0 12px}.searchrow{display:flex;gap:9px}input{width:100%;min-width:0;border:1px solid #c8d2dc;border-radius:10px;padding:14px 13px;font:inherit;outline:none}input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #245b8f1b}button{border:0;border-radius:10px;background:var(--accent);color:white;padding:0 18px;font:inherit;font-weight:600;cursor:pointer}.hint,.status{font-size:13px;color:var(--muted);margin-top:8px}.results{display:grid;gap:10px;margin-top:14px}.result{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}.result strong{display:block}.result small{color:var(--muted)}.result button{padding:10px 14px;white-space:nowrap}.empty{padding:16px 4px;color:var(--muted)}.overlay{position:fixed;inset:0;background:#07111cf5;z-index:10;display:none;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}.overlay.open{display:flex}.topbar{display:flex;align-items:center;justify-content:space-between;color:white;padding:10px 2px;gap:10px}.topbar strong{overflow-wrap:anywhere}.close{background:#fff;color:#18232e;padding:10px 17px}.picture{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.picture img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:5px}.overlay .meta{color:#d5e0e9;text-align:center;padding:8px 0 12px;font-size:13px}@media(max-width:560px){header{padding:18px 16px}h1{font-size:22px}.panel{padding:14px}.searchrow{display:block}.searchrow button{width:100%;padding:13px;margin-top:8px}.result{align-items:flex-start}.result button{padding:9px 11px}}
+</style></head><body>
+<header><h1>Поиск склада</h1><p>Штрихкоды товаров и изображения складских ячеек</p></header>
+<main>
+<section class="panel"><h2>Поиск штрихкода товара</h2><div class="searchrow"><input id="barcodeInput" inputmode="numeric" autocomplete="off" placeholder="Введите код товара"><button id="barcodeBtn">Найти</button></div><div class="hint">Введите код товара. Если найдено несколько вариантов, выберите нужный.</div><div id="barcodeResults" class="results"></div></section>
+<section class="panel"><h2>Поиск складской ячейки</h2><div class="searchrow"><input id="cellInput" autocomplete="off" placeholder="Например, 01-01-01"><button id="cellBtn">Найти</button></div><div class="hint">Вводите только цифры через дефис, без буквы S.</div><div id="cellResults" class="results"></div></section>
+</main>
+<div class="overlay" id="viewer" role="dialog" aria-modal="true"><div class="topbar"><strong id="viewTitle"></strong><button class="close" id="closeViewer">Закрыть</button></div><div class="picture"><img id="viewImage" alt="Результат поиска"></div><div class="meta" id="viewMeta"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+let barcodeData=[],cellData=[]; const archiveCache=new Map();const $=id=>document.getElementById(id);
+function normCode(v){return v.trim().replace(/\s+/g,'');}function normCell(v){return v.toUpperCase().replace(/^S/,'').replace(/[^0-9-]/g,'').replace(/-+/g,'-').replace(/^-|-$/g,'');}
+async function showImage(item,title,meta){
+  $('viewTitle').textContent=title;$('viewMeta').textContent='Загрузка изображения…';$('viewer').classList.add('open');document.body.style.overflow='hidden';
+  try {
+    let zip=archiveCache.get(item.archive);
+    if(!zip){const r=await fetch(item.archive);if(!r.ok)throw Error('Не удалось загрузить архив');const buf=await r.arrayBuffer();zip=await JSZip.loadAsync(buf);archiveCache.set(item.archive,zip);}
+    const entry=zip.file(item.path);if(!entry)throw Error('Изображение не найдено в архиве');
+    const blob=await entry.async('blob');const old=$('viewImage').dataset.url;if(old)URL.revokeObjectURL(old);const url=URL.createObjectURL(blob);$('viewImage').dataset.url=url;$('viewImage').src=url;$('viewMeta').textContent=meta||'';
+  } catch(e){$('viewMeta').textContent='Ошибка загрузки изображения: '+e.message;}
+}
+function closeImage(){$('viewer').classList.remove('open');$('viewImage').removeAttribute('src');const u=$('viewImage').dataset.url;if(u){URL.revokeObjectURL(u);delete $('viewImage').dataset.url;}document.body.style.overflow='';}
+$('closeViewer').onclick=closeImage;$('viewer').addEventListener('click',e=>{if(e.target===$('viewer'))closeImage()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeImage()});
+function renderBarcode(){
+  let q=normCode($('barcodeInput').value),box=$('barcodeResults');
+  box.innerHTML='';
+  if(!q)return;
+  let found=barcodeData.filter(x=>String(x.code)===q);
+  if(!found.length){
+    box.innerHTML='<div class="empty">Товар с таким кодом не найден.</div>';
+    return;
+  }
+  // Если код встречается несколько раз, открываем первый найденный вариант.
+  showImage(found[0],'Штрихкод '+found[0].code,found[0].name||'');
+}
+function renderCell(){
+  let q=normCell($('cellInput').value),box=$('cellResults');
+  box.innerHTML='';
+  if(!q)return;
+  let found=cellData.filter(x=>x.address===q);
+  if(!found.length){
+    box.innerHTML='<div class="empty">Ячейка с таким адресом не найдена.</div>';
+    return;
+  }
+  showImage(found[0],'Ячейка '+found[0].address,'');
+}
+$('barcodeBtn').onclick=renderBarcode;$('cellBtn').onclick=renderCell;$('barcodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')renderBarcode()});$('cellInput').addEventListener('keydown',e=>{if(e.key==='Enter')renderCell()});
+Promise.all([fetch('barcodes.json').then(r=>{if(!r.ok)throw Error('barcodes');return r.json()}),fetch('cells.json').then(r=>{if(!r.ok)throw Error('cells');return r.json()})]).then(([b,c])=>{barcodeData=b;cellData=c;}).catch(()=>{document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="panel">Не удалось загрузить поисковые данные. Обновите страницу позже.</div>')});
+</script></body></html>
