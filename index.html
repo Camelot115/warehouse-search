@@ -210,13 +210,106 @@ button:active{transform:translateY(1px)}
 .site-top img{display:block;width:100%;height:auto;max-height:none;object-fit:contain}
 @media(max-width:600px){.site-top img{width:100%;height:auto}}
 
+
+/* Третий раздел: группы расстановки. Стили изолированы и не меняют существующие блоки. */
+.group-select{
+  display:block;width:100%;min-height:64px;border:3px solid #d1c5e4;border-radius:22px;
+  padding:12px 52px 12px 24px;background:#fff;color:#2b185f;font:inherit;
+  font-size:clamp(20px,3vw,27px);outline:none;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,#d50078 50%),linear-gradient(135deg,#d50078 50%,transparent 50%);
+  background-position:calc(100% - 27px) 50%,calc(100% - 19px) 50%;
+  background-size:9px 9px,9px 9px;background-repeat:no-repeat;
+}
+.group-select:focus{border-color:var(--magenta);box-shadow:0 0 0 5px rgba(213,0,120,.09)}
+.group-overlay{
+  position:fixed;inset:0;z-index:20;background:rgba(28,10,57,.78);
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .24s ease,visibility .24s ease;
+  padding:0 10px env(safe-area-inset-bottom);
+}
+.group-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
+.group-sheet{
+  width:min(900px,100%);max-height:82vh;background:#fff;color:var(--ink);
+  border-radius:28px 28px 0 0;padding:14px 22px 22px;
+  display:flex;flex-direction:column;min-height:300px;overflow:hidden;
+  transform:translateY(105%);transition:transform .48s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 -8px 30px rgba(20,8,45,.2);
+}
+.group-overlay.open .group-sheet{transform:translateY(0)}
+.group-handle{width:66px;height:6px;border-radius:8px;background:#d7cde2;margin:0 auto 12px;flex:none}
+.group-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;margin-bottom:12px}
+.group-sheet-title{font-size:clamp(23px,3vw,30px);font-weight:800;color:#32136f;line-height:1.15}
+.group-sheet-subtitle{font-size:14px;color:#786b8e;margin-top:4px}
+.group-close{
+  flex:none;border:0;border-radius:50%;width:40px;height:40px;min-height:40px;padding:0;
+  background:#f3edf8;color:#32136f;font-size:27px;line-height:1;box-shadow:none;
+}
+.group-tabs{
+  display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;
+  padding:3px 1px 10px;margin-bottom:8px;flex:none;scrollbar-width:thin;
+}
+.group-tab{
+  flex:none;width:auto;min-height:40px;padding:9px 14px;border-radius:12px;
+  background:#f3eef8;color:#4b3970;font-size:14px;font-weight:700;box-shadow:none;
+}
+.group-tab.active{background:#35146f;color:#fff}
+.group-table-wrap{overflow:auto;min-height:0;flex:1;border:1px solid #e8e0ef;border-radius:12px}
+.group-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
+.group-table th{position:sticky;top:0;background:#35146f;color:#fff;text-align:left;padding:11px 12px;font-size:13px;letter-spacing:.02em;z-index:1}
+.group-table td{padding:10px 12px;border-bottom:1px solid #e8e0ef;vertical-align:top;overflow-wrap:anywhere}
+.group-table tr:nth-child(even) td{background:#faf7fd}
+.group-table th:first-child,.group-table td:first-child{width:16%;font-weight:800;color:#32136f}
+.group-table th:last-child,.group-table td:last-child{width:19%;white-space:nowrap}
+.group-empty{padding:22px;text-align:center;color:#786b8e}
+@media(max-width:600px){
+ .group-select{min-height:49px;height:49px;border:2px solid #d1c5e4;border-radius:15px;padding:8px 40px 8px 11px;font-size:16px}
+ .group-overlay{padding-left:0;padding-right:0}
+ .group-sheet{max-height:84vh;border-radius:22px 22px 0 0;padding:11px 12px calc(14px + env(safe-area-inset-bottom))}
+ .group-sheet-head{margin-bottom:8px}
+ .group-sheet-title{font-size:21px}
+ .group-sheet-subtitle{font-size:12px}
+ .group-tabs{gap:6px;padding-bottom:8px}
+ .group-tab{min-height:36px;padding:8px 11px;font-size:12px;border-radius:10px}
+ .group-table{font-size:13px}
+ .group-table th{padding:9px 7px;font-size:11px}
+ .group-table td{padding:9px 7px}
+ .group-table th:first-child,.group-table td:first-child{width:14%}
+ .group-table th:last-child,.group-table td:last-child{width:18%}
+}
+
 </style></head><body>
 <div class="site-top"><img src="header_aprel.png" alt="Аптека Апрель"></div>
 <main>
 <section class="panel"><h2><span class="section-icon">▥</span>Поиск штрихкода товара</h2><div class="searchrow"><input id="barcodeInput" inputmode="numeric" autocomplete="off" placeholder="Введите код товара"><button id="barcodeBtn">Найти</button></div><div class="hint">Введите код товара. Если найдено несколько вариантов, выберите нужный.</div><div id="barcodeResults" class="results"></div></section>
 <section class="panel"><h2><span class="section-icon">▦</span>Поиск складской ячейки</h2><div class="searchrow"><input id="cellInput" autocomplete="off" placeholder="Например, 01-01-01"><button id="cellBtn">Найти</button></div><div class="hint">Вводите только цифры через дефис, без буквы S.</div><div id="cellResults" class="results"></div></section>
+
+<section class="panel">
+  <h2><span class="section-icon">▤</span>Группы расстановки</h2>
+  <div class="hint" style="margin-top:0;margin-bottom:12px">Выберите группу расстановки, чтобы посмотреть расположение ячеек.</div>
+  <select id="groupSelect" class="group-select" aria-label="Выберите группу расстановки">
+    <option value="">Выберите группу расстановки</option>
+  </select>
+</section>
+
 </main>
 <div class="overlay" id="viewer" role="dialog" aria-modal="true"><div class="topbar"><strong id="viewTitle"></strong><button class="close" id="closeViewer">Закрыть</button></div><div class="picture"><img id="viewImage" alt="Результат поиска"></div><div class="meta" id="viewMeta"></div></div>
+
+<div class="group-overlay" id="groupOverlay" role="dialog" aria-modal="true" aria-label="Ячейки группы расстановки">
+  <section class="group-sheet">
+    <div class="group-handle"></div>
+    <div class="group-sheet-head">
+      <div>
+        <div class="group-sheet-title" id="groupSheetTitle"></div>
+        <div class="group-sheet-subtitle">Распределение ячеек по подгруппам</div>
+      </div>
+      <button class="group-close" id="closeGroupPanel" aria-label="Закрыть">×</button>
+    </div>
+    <div class="group-tabs" id="groupTabs"></div>
+    <div class="group-table-wrap" id="groupTableWrap"></div>
+  </section>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
 let barcodeData=[],cellData=[]; const archiveCache=new Map();const $=id=>document.getElementById(id);
@@ -257,4 +350,71 @@ function renderCell(){
 }
 $('barcodeBtn').onclick=renderBarcode;$('cellBtn').onclick=renderCell;$('barcodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')renderBarcode()});$('cellInput').addEventListener('keydown',e=>{if(e.key==='Enter')renderCell()});
 Promise.all([fetch('barcodes.json').then(r=>{if(!r.ok)throw Error('barcodes');return r.json()}),fetch('cells.json').then(r=>{if(!r.ok)throw Error('cells');return r.json()})]).then(([b,c])=>{barcodeData=b;cellData=c;}).catch(()=>{document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="panel">Не удалось загрузить поисковые данные. Обновите страницу позже.</div>')});
+
+let groupData=null;
+let activeGroupCategory='';
+let activeGroupTab='';
+async function loadGroupData(){
+  try{
+    const r=await fetch('groups.json');
+    if(!r.ok)throw Error('Не удалось загрузить groups.json');
+    groupData=await r.json();
+    const select=$('groupSelect');
+    groupData.categoryOrder.forEach(name=>{
+      const option=document.createElement('option');
+      option.value=name;option.textContent=name;select.appendChild(option);
+    });
+  }catch(e){
+    $('groupSelect').innerHTML='<option value="">Не удалось загрузить группы</option>';
+    console.error(e);
+  }
+}
+function openGroupPanel(category){
+  if(!groupData||!groupData.groups[category])return;
+  activeGroupCategory=category;
+  const tabs=groupData.subgroupOrder[category]||[];
+  activeGroupTab=tabs.includes('Основные ячейки')?'Основные ячейки':tabs[0];
+  $('groupSheetTitle').textContent=category;
+  renderGroupTabs();
+  renderGroupTable();
+  $('groupOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function renderGroupTabs(){
+  const box=$('groupTabs');box.innerHTML='';
+  (groupData.subgroupOrder[activeGroupCategory]||[]).forEach(name=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='group-tab'+(name===activeGroupTab?' active':'');
+    b.textContent=name;b.onclick=()=>{activeGroupTab=name;renderGroupTabs();renderGroupTable();};
+    box.appendChild(b);
+  });
+}
+function renderGroupTable(){
+  const wrap=$('groupTableWrap');wrap.innerHTML='';
+  const rows=(groupData.groups[activeGroupCategory]||{})[activeGroupTab]||[];
+  if(!rows.length){wrap.innerHTML='<div class="group-empty">Для этой подгруппы адреса не указаны.</div>';return;}
+  const table=document.createElement('table');table.className='group-table';
+  table.innerHTML='<thead><tr><th>Ряд</th><th>Колонны</th><th>Уровни</th></tr></thead>';
+  const tbody=document.createElement('tbody');
+  rows.forEach(item=>{
+    const tr=document.createElement('tr');
+    [item.row,item.columns,item.levels].forEach(value=>{
+      const td=document.createElement('td');td.textContent=value;tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);wrap.appendChild(table);
+}
+function closeGroupPanel(){
+  $('groupOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+$('groupSelect').addEventListener('change',e=>{
+  if(e.target.value)openGroupPanel(e.target.value);
+});
+$('closeGroupPanel').onclick=closeGroupPanel;
+$('groupOverlay').addEventListener('click',e=>{if(e.target===$('groupOverlay'))closeGroupPanel();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('groupOverlay').classList.contains('open'))closeGroupPanel();});
+loadGroupData();
+
 </script></body></html>
