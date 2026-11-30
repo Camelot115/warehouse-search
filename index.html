@@ -1,12 +1,212 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#142b40"><title>Поиск склада</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#35156f"><title>Поиск склада</title>
 <style>
-:root{--bg:#f2f5f8;--panel:#fff;--ink:#18232e;--muted:#667482;--line:#dce3e9;--accent:#1f5b8d;--navy:#142b40}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{background:var(--navy);color:white;padding:22px max(16px,calc((100vw - 900px)/2))}h1{font-size:25px;margin:0 0 5px}header p{margin:0;color:#c7d5e1;font-size:14px}main{max-width:900px;margin:22px auto;padding:0 14px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #13283a08}.panel h2{font-size:19px;margin:0 0 12px}.searchrow{display:flex;gap:9px}input{width:100%;min-width:0;border:1px solid #c8d2dc;border-radius:10px;padding:14px 13px;font:inherit;outline:none}input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #245b8f1b}button{border:0;border-radius:10px;background:var(--accent);color:white;padding:0 18px;font:inherit;font-weight:600;cursor:pointer}.hint,.status{font-size:13px;color:var(--muted);margin-top:8px}.results{display:grid;gap:10px;margin-top:14px}.result{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}.result strong{display:block}.result small{color:var(--muted)}.result button{padding:10px 14px;white-space:nowrap}.empty{padding:16px 4px;color:var(--muted)}.overlay{position:fixed;inset:0;background:#07111cf5;z-index:10;display:none;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}.overlay.open{display:flex}.topbar{display:flex;align-items:center;justify-content:space-between;color:white;padding:10px 2px;gap:10px}.topbar strong{overflow-wrap:anywhere}.close{background:#fff;color:#18232e;padding:10px 17px}.picture{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.picture img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:5px}.overlay .meta{color:#d5e0e9;text-align:center;padding:8px 0 12px;font-size:13px}@media(max-width:560px){header{padding:18px 16px}h1{font-size:22px}.panel{padding:14px}.searchrow{display:block}.searchrow button{width:100%;padding:13px;margin-top:8px}.result{align-items:flex-start}.result button{padding:9px 11px}}
+:root{
+ --purple:#35146f;--purple2:#57218c;--magenta:#d50078;--pink:#ed168f;
+ --ink:#29115f;--muted:#5e5680;--line:#d8cde9;--bg:#faf7fd;--card:#fff;
+ --shadow:0 7px 18px rgba(58,27,104,.13)
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);font-size:16px;line-height:1.4}
+
+.site-top{
+  height:140px;background:#fff;position:relative;overflow:hidden;
+  display:flex;align-items:center;padding:0 max(30px,calc((100vw - 900px)/2));
+}
+.site-top:before{
+  content:"";position:absolute;right:-2px;top:-1px;width:47%;height:100%;
+  background:linear-gradient(118deg,#f00086 0%,#cf078e 25%,#74249d 56%,#32136f 100%);
+  clip-path:path("M 190 0 L 520 0 L 520 140 L 0 140 C 88 128 124 72 190 0 Z");
+}
+.site-top:after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:18px;
+  background:linear-gradient(90deg,#f5effb 0%,#fff 70%);
+  clip-path:polygon(0 0,54% 0,62% 22%,75% 10%,89% 5%,100% 38%,100% 100%,0 100%);
+}
+.brand{display:flex;align-items:center;gap:15px;position:relative;z-index:2;color:#21105c}
+.brandmark{width:104px;height:104px;flex:none;display:block}
+.brandname{font-size:clamp(38px,4.5vw,52px);font-weight:950;letter-spacing:-.055em;line-height:.88;color:#21105c;font-style:italic}
+.brandname small{display:block;font-size:clamp(23px,2.5vw,29px);letter-spacing:-.025em;margin:0 0 5px 10px}
+.brandname sup{font-size:.35em;vertical-align:top;margin-left:3px;letter-spacing:0}
+.brandcross{position:absolute;right:max(35px,calc((100vw - 930px)/2));top:20px;z-index:3;color:#fff;font-size:74px;font-weight:300;line-height:1}
+header.hero{
+  position:relative;overflow:hidden;margin:20px auto 0;width:100%;min-height:220px;
+  border-radius:58px 58px 0 0;background:linear-gradient(112deg,#351477 0%,#3f197f 55%,#32136f 100%);
+  color:#fff;padding:26px max(70px,calc((100vw - 850px)/2));display:flex;align-items:center;gap:44px
+}
+.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 65% 120%,rgba(123,52,174,.42),transparent 55%);pointer-events:none}
+.hero:after{content:"";position:absolute;right:-75px;bottom:-150px;width:440px;height:290px;border:2px solid rgba(255,255,255,.08);border-radius:50%;transform:rotate(-25deg)}
+.hero-icon{width:135px;height:135px;display:grid;place-items:center;flex:none;color:#fff;position:relative;z-index:1}
+.hero-icon svg{width:130px;height:130px;stroke:currentColor;fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.hero h1{font-size:clamp(42px,6.5vw,66px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.025em}
+.hero p{font-size:clamp(24px,3.4vw,36px);line-height:1.35;margin:0;color:#fff}
+main{width:min(1024px,100%);margin:0 auto;padding:22px 34px 70px;background:linear-gradient(180deg,#faf7fd,#f7f2fc);position:relative;overflow:hidden}
+main:after{content:"";position:absolute;z-index:0;left:-5%;right:-5%;bottom:-70px;height:145px;background:linear-gradient(12deg,#6a2b9b 0 24%,#d82a9c 25% 35%,#f3c8e9 36% 52%,transparent 53%);clip-path:polygon(0 30%,20% 52%,42% 76%,63% 84%,80% 54%,100% 25%,100% 100%,0 100%);opacity:.85;pointer-events:none}
+.panel{position:relative;z-index:1;background:var(--card);border:0;border-radius:34px;padding:30px 34px 27px;margin:0 0 28px;box-shadow:var(--shadow)}
+.panel h2{display:flex;align-items:center;gap:22px;font-size:clamp(25px,4.3vw,38px);line-height:1.15;margin:0 0 24px;color:#2b1264;font-weight:800;letter-spacing:-.02em}
+.section-icon{width:68px;height:68px;display:grid;place-items:center;flex:none;color:var(--magenta);font-size:54px;font-weight:800}
+.searchrow{display:flex;flex-direction:column;gap:16px}
+input{display:block;width:100%;min-width:0;min-height:82px;border:3px solid #d1c5e4;border-radius:34px;padding:18px 38px;background:#fff;color:#2b185f;font:inherit;font-size:clamp(22px,3.4vw,30px);outline:none}
+input::placeholder{color:#77718f;opacity:1}
+input:focus{border-color:var(--magenta);box-shadow:0 0 0 5px rgba(213,0,120,.09)}
+button{border:0;border-radius:34px;background:linear-gradient(100deg,#d00078,#ed078e);color:#fff;padding:14px 26px;min-height:106px;width:100%;font:inherit;font-size:clamp(27px,4vw,38px);font-weight:750;cursor:pointer;box-shadow:none;white-space:nowrap}
+button:active{transform:translateY(1px)}
+.hint{font-size:clamp(17px,2.8vw,25px);line-height:1.45;color:#514878;margin:14px 0 0;text-align:center}
+.results{display:grid;gap:10px;margin-top:12px}
+.result{border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.result strong{display:block}.result small{color:var(--muted)}
+.result button{padding:10px 14px;min-height:42px;width:auto;font-size:15px;border-radius:12px}
+.empty{padding:13px 3px;color:#9b245f;font-weight:600}
+.overlay{position:fixed;inset:0;background:rgba(28,10,57,.97);z-index:10;display:none;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+.overlay.open{display:flex}
+.topbar{display:flex;align-items:center;justify-content:space-between;color:#fff;padding:12px 2px;gap:10px}
+.topbar strong{overflow-wrap:anywhere}
+.close{background:#fff;color:var(--purple);box-shadow:none;min-height:44px;width:auto;padding:9px 17px;border-radius:14px;font-size:16px}
+.picture{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.picture img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:8px}
+.overlay .meta{color:#eee5fa;text-align:center;padding:10px 0 14px;font-size:14px}
+@media(max-width:600px){
+ .site-top{height:112px;padding:14px 22px}
+ .brandmark{width:54px;height:54px;border-width:6px;font-size:38px}
+ .brandname{font-size:27px}.brandname small{font-size:13px}
+ .brandcross{font-size:48px;right:18px;top:29px}
+ header.hero{margin:14px 0 0;width:100%;min-height:166px;border-radius:32px 32px 0 0;padding:24px 22px;gap:18px}
+ .hero-icon{width:72px;height:72px}.hero-icon svg{width:70px;height:70px}
+ .hero h1{font-size:clamp(30px,8vw,42px);margin-bottom:9px}
+ .hero p{font-size:clamp(16px,4.2vw,20px)}
+ main{padding:16px 16px 70px;margin:0}
+ .panel{padding:23px 20px 22px;border-radius:28px;margin-bottom:22px}
+ .panel h2{font-size:clamp(22px,6vw,28px);gap:14px;margin-bottom:20px}
+ .section-icon{width:48px;height:48px;font-size:40px}
+ .searchrow{gap:15px}
+ input{min-height:68px;border-radius:28px;padding:15px 24px;font-size:22px;border-width:2px}
+ button{min-height:76px;border-radius:28px;font-size:27px}
+ .hint{font-size:18px;margin-top:13px;line-height:1.4}
+}
+@media(min-width:601px){
+ .panel{padding:30px 36px}
+ .searchrow{flex-direction:row;align-items:center}
+ .searchrow input{flex:1}
+ .searchrow button{width:260px;min-height:82px;font-size:27px}
+ .hint{text-align:left}
+}
+
+@media(max-width:600px){
+ .site-top{height:100px;padding:0 18px}
+ .site-top:before{width:48%;clip-path:polygon(46% 0,100% 0,100% 100%,0 100%,13% 87%,25% 63%)}
+ .site-top:after{height:13px}
+ .brand{gap:9px}
+ .brandmark{width:76px;height:76px}
+ .brandname{font-size:34px}
+ .brandname small{font-size:19px;margin-left:7px;margin-bottom:4px}
+ .brandcross{font-size:52px;right:17px;top:19px}
+ header.hero{margin:13px 0 0;min-height:178px;border-radius:38px 38px 0 0;padding:20px 24px;gap:20px}
+ .hero-icon{width:78px;height:100px}
+ .hero-icon svg{width:78px;height:88px}
+ .hero h1{font-size:clamp(31px,8vw,42px);margin-bottom:9px}
+ .hero p{font-size:clamp(17px,4.3vw,21px);line-height:1.35}
+}
+
+
+/* Компактная компоновка: оба поиска помещаются на экран телефона */
+@media(max-width:600px){
+  .site-top{
+    height:78px;
+    padding:0 14px;
+  }
+  .site-top:before{width:45%}
+  .site-top:after{height:8px}
+  .brand{gap:8px}
+  .brandmark{width:58px;height:58px}
+  .brandname{font-size:27px;line-height:.9}
+  .brandname small{font-size:15px;margin:0 0 3px 5px}
+  .brandcross{font-size:40px;right:14px;top:14px}
+
+  main{
+    padding:12px 12px 18px;
+    overflow:visible;
+  }
+  main:after{display:none}
+  .panel{
+    padding:13px 14px 12px;
+    border-radius:20px;
+    margin:0 0 11px;
+    box-shadow:0 3px 10px rgba(58,27,104,.10);
+  }
+  .panel h2{
+    font-size:19px;
+    line-height:1.12;
+    gap:9px;
+    margin:0 0 10px;
+    letter-spacing:-.025em;
+  }
+  .section-icon{
+    width:32px;
+    height:32px;
+    font-size:27px;
+  }
+  .searchrow{
+    display:flex;
+    flex-direction:row;
+    align-items:stretch;
+    gap:7px;
+  }
+  input{
+    flex:1;
+    width:0;
+    min-width:0;
+    min-height:49px;
+    height:49px;
+    border:2px solid #d1c5e4;
+    border-radius:15px;
+    padding:8px 11px;
+    font-size:16px;
+  }
+  .searchrow button{
+    width:91px;
+    min-width:91px;
+    min-height:49px;
+    height:49px;
+    padding:6px 8px;
+    border-radius:15px;
+    font-size:16px;
+  }
+  .hint{
+    font-size:12px;
+    line-height:1.25;
+    margin:7px 2px 0;
+    text-align:left;
+  }
+  .results{margin-top:6px;gap:6px}
+  .result{padding:8px 10px;border-radius:12px}
+  .result button{min-height:36px}
+}
+@media(max-height:700px) and (max-width:600px){
+  .site-top{height:66px}
+  .brandmark{width:49px;height:49px}
+  .brandname{font-size:23px}
+  .brandname small{font-size:13px}
+  .brandcross{font-size:34px;top:11px}
+  main{padding-top:8px}
+  .panel{padding:10px 12px;margin-bottom:8px}
+  .panel h2{font-size:17px;margin-bottom:7px}
+  .section-icon{width:27px;height:27px;font-size:23px}
+  input,.searchrow button{height:44px;min-height:44px}
+  .hint{font-size:11px;margin-top:5px}
+}
+
+
+.site-top{height:auto!important;padding:0!important;margin:0!important;display:block!important;background:#fff!important;overflow:hidden}
+.site-top:before,.site-top:after{display:none!important;content:none!important}
+.site-top img{display:block;width:100%;height:auto;max-height:none;object-fit:contain}
+@media(max-width:600px){.site-top img{width:100%;height:auto}}
+
 </style></head><body>
-<header><h1>Поиск склада</h1><p>Штрихкоды товаров и изображения складских ячеек</p></header>
+<div class="site-top"><img src="header_aprel.png" alt="Аптека Апрель"></div>
 <main>
-<section class="panel"><h2>Поиск штрихкода товара</h2><div class="searchrow"><input id="barcodeInput" inputmode="numeric" autocomplete="off" placeholder="Введите код товара"><button id="barcodeBtn">Найти</button></div><div class="hint">Введите код товара. Если найдено несколько вариантов, выберите нужный.</div><div id="barcodeResults" class="results"></div></section>
-<section class="panel"><h2>Поиск складской ячейки</h2><div class="searchrow"><input id="cellInput" autocomplete="off" placeholder="Например, 01-01-01"><button id="cellBtn">Найти</button></div><div class="hint">Вводите только цифры через дефис, без буквы S.</div><div id="cellResults" class="results"></div></section>
+<section class="panel"><h2><span class="section-icon">▥</span>Поиск штрихкода товара</h2><div class="searchrow"><input id="barcodeInput" inputmode="numeric" autocomplete="off" placeholder="Введите код товара"><button id="barcodeBtn">Найти</button></div><div class="hint">Введите код товара. Если найдено несколько вариантов, выберите нужный.</div><div id="barcodeResults" class="results"></div></section>
+<section class="panel"><h2><span class="section-icon">▦</span>Поиск складской ячейки</h2><div class="searchrow"><input id="cellInput" autocomplete="off" placeholder="Например, 01-01-01"><button id="cellBtn">Найти</button></div><div class="hint">Вводите только цифры через дефис, без буквы S.</div><div id="cellResults" class="results"></div></section>
 </main>
 <div class="overlay" id="viewer" role="dialog" aria-modal="true"><div class="topbar"><strong id="viewTitle"></strong><button class="close" id="closeViewer">Закрыть</button></div><div class="picture"><img id="viewImage" alt="Результат поиска"></div><div class="meta" id="viewMeta"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
