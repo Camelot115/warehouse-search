@@ -24,8 +24,29 @@ async function showImage(item,title,meta){
 }
 function closeImage(){$('viewer').classList.remove('open');$('viewImage').removeAttribute('src');const u=$('viewImage').dataset.url;if(u){URL.revokeObjectURL(u);delete $('viewImage').dataset.url;}document.body.style.overflow='';}
 $('closeViewer').onclick=closeImage;$('viewer').addEventListener('click',e=>{if(e.target===$('viewer'))closeImage()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeImage()});
-function renderBarcode(){let q=normCode($('barcodeInput').value),box=$('barcodeResults');box.innerHTML='';if(!q)return;let found=barcodeData.filter(x=>String(x.code)===q);if(!found.length){box.innerHTML='<div class="empty">Товар с таким кодом не найден.</div>';return;}found.forEach((x,i)=>{let el=document.createElement('div');el.className='result';let info=document.createElement('div');let strong=document.createElement('strong');strong.textContent='Код: '+x.code;let small=document.createElement('small');small.textContent=x.name||'Наименование не указано';info.append(strong,small);let btn=document.createElement('button');btn.textContent='Показать';btn.onclick=()=>showImage(x,'Штрихкод '+x.code,x.name||'');el.append(info,btn);box.append(el);});}
-function renderCell(){let q=normCell($('cellInput').value),box=$('cellResults');box.innerHTML='';if(!q)return;let found=cellData.filter(x=>x.address===q);if(!found.length){box.innerHTML='<div class="empty">Ячейка с таким адресом не найдена.</div>';return;}found.forEach(x=>{let el=document.createElement('div');el.className='result';let info=document.createElement('div');let strong=document.createElement('strong');strong.textContent=x.address;let small=document.createElement('small');small.textContent='Складская ячейка';info.append(strong,small);let btn=document.createElement('button');btn.textContent='Показать';btn.onclick=()=>showImage(x,'Ячейка '+x.address,'');el.append(info,btn);box.append(el);});}
+function renderBarcode(){
+  let q=normCode($('barcodeInput').value),box=$('barcodeResults');
+  box.innerHTML='';
+  if(!q)return;
+  let found=barcodeData.filter(x=>String(x.code)===q);
+  if(!found.length){
+    box.innerHTML='<div class="empty">Товар с таким кодом не найден.</div>';
+    return;
+  }
+  // Если код встречается несколько раз, открываем первый найденный вариант.
+  showImage(found[0],'Штрихкод '+found[0].code,found[0].name||'');
+}
+function renderCell(){
+  let q=normCell($('cellInput').value),box=$('cellResults');
+  box.innerHTML='';
+  if(!q)return;
+  let found=cellData.filter(x=>x.address===q);
+  if(!found.length){
+    box.innerHTML='<div class="empty">Ячейка с таким адресом не найдена.</div>';
+    return;
+  }
+  showImage(found[0],'Ячейка '+found[0].address,'');
+}
 $('barcodeBtn').onclick=renderBarcode;$('cellBtn').onclick=renderCell;$('barcodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')renderBarcode()});$('cellInput').addEventListener('keydown',e=>{if(e.key==='Enter')renderCell()});
 Promise.all([fetch('barcodes.json').then(r=>{if(!r.ok)throw Error('barcodes');return r.json()}),fetch('cells.json').then(r=>{if(!r.ok)throw Error('cells');return r.json()})]).then(([b,c])=>{barcodeData=b;cellData=c;}).catch(()=>{document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="panel">Не удалось загрузить поисковые данные. Обновите страницу позже.</div>')});
 </script></body></html>
