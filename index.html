@@ -230,7 +230,7 @@ button:active{transform:translateY(1px)}
 }
 .group-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
 .group-sheet{
-  width:min(900px,100%);max-height:82vh;background:#fff;color:var(--ink);
+  width:min(1100px,100%);height:94vh;max-height:94vh;background:#fff;color:var(--ink);
   border-radius:28px 28px 0 0;padding:14px 22px 22px;
   display:flex;flex-direction:column;min-height:300px;overflow:hidden;
   transform:translateY(105%);transition:transform .48s cubic-bezier(.2,.8,.2,1);
@@ -246,11 +246,11 @@ button:active{transform:translateY(1px)}
   background:#f3edf8;color:#32136f;font-size:27px;line-height:1;box-shadow:none;
 }
 .group-tabs{
-  display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;
-  padding:3px 1px 10px;margin-bottom:8px;flex:none;scrollbar-width:thin;
+  display:flex;flex-wrap:wrap;gap:7px;overflow:visible;
+  padding:3px 1px 10px;margin-bottom:8px;flex:none;
 }
 .group-tab{
-  flex:none;width:auto;min-height:40px;padding:9px 14px;border-radius:12px;
+  flex:0 1 auto;width:auto;min-height:40px;padding:9px 14px;border-radius:12px;
   background:#f3eef8;color:#4b3970;font-size:14px;font-weight:700;box-shadow:none;
 }
 .group-tab.active{background:#35146f;color:#fff}
@@ -259,23 +259,25 @@ button:active{transform:translateY(1px)}
 .group-table th{position:sticky;top:0;background:#35146f;color:#fff;text-align:left;padding:11px 12px;font-size:13px;letter-spacing:.02em;z-index:1}
 .group-table td{padding:10px 12px;border-bottom:1px solid #e8e0ef;vertical-align:top;overflow-wrap:anywhere}
 .group-table tr:nth-child(even) td{background:#faf7fd}
-.group-table th:first-child,.group-table td:first-child{width:16%;font-weight:800;color:#32136f}
-.group-table th:last-child,.group-table td:last-child{width:19%;white-space:nowrap}
+.group-table th:first-child,.group-table td:first-child{width:13%;font-weight:800;color:#32136f}
+.group-table th:nth-child(2),.group-table td:nth-child(2){width:61%}
+.group-table th:last-child,.group-table td:last-child{width:26%;white-space:nowrap}
 .group-empty{padding:22px;text-align:center;color:#786b8e}
 @media(max-width:600px){
  .group-select{min-height:49px;height:49px;border:2px solid #d1c5e4;border-radius:15px;padding:8px 40px 8px 11px;font-size:16px}
  .group-overlay{padding-left:0;padding-right:0}
- .group-sheet{max-height:84vh;border-radius:22px 22px 0 0;padding:11px 12px calc(14px + env(safe-area-inset-bottom))}
+ .group-sheet{height:94vh;max-height:94vh;border-radius:22px 22px 0 0;padding:11px 12px calc(14px + env(safe-area-inset-bottom))}
  .group-sheet-head{margin-bottom:8px}
  .group-sheet-title{font-size:21px}
  .group-sheet-subtitle{font-size:12px}
- .group-tabs{gap:6px;padding-bottom:8px}
- .group-tab{min-height:36px;padding:8px 11px;font-size:12px;border-radius:10px}
+ .group-tabs{gap:6px;padding-bottom:8px;overflow:visible;flex-wrap:wrap}
+ .group-tab{flex:0 1 auto;min-height:36px;padding:8px 10px;font-size:12px;border-radius:10px;white-space:normal}
  .group-table{font-size:13px}
  .group-table th{padding:9px 7px;font-size:11px}
  .group-table td{padding:9px 7px}
- .group-table th:first-child,.group-table td:first-child{width:14%}
- .group-table th:last-child,.group-table td:last-child{width:18%}
+ .group-table th:first-child,.group-table td:first-child{width:13%}
+ .group-table th:nth-child(2),.group-table td:nth-child(2){width:57%}
+ .group-table th:last-child,.group-table td:last-child{width:30%}
 }
 
 </style></head><body>
@@ -394,7 +396,7 @@ function renderGroupTable(){
   const rows=(groupData.groups[activeGroupCategory]||{})[activeGroupTab]||[];
   if(!rows.length){wrap.innerHTML='<div class="group-empty">Для этой подгруппы адреса не указаны.</div>';return;}
   const table=document.createElement('table');table.className='group-table';
-  table.innerHTML='<thead><tr><th>Ряд</th><th>Колонны</th><th>Уровни</th></tr></thead>';
+  table.innerHTML='<thead><tr><th>Ряд</th><th>Ячейки</th><th>Уровни</th></tr></thead>';
   const tbody=document.createElement('tbody');
   rows.forEach(item=>{
     const tr=document.createElement('tr');
