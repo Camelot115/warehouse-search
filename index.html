@@ -68,7 +68,8 @@ button:active{transform:translateY(1px)}
 .overlay,.group-overlay{position:fixed;inset:0;background:rgba(28,10,57,.78);z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:0 10px env(safe-area-inset-bottom);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s ease,visibility .24s ease}
 .overlay.open,.group-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
 .viewer-sheet{width:min(1100px,100%);height:88vh;height:88dvh;max-height:calc(100dvh - env(safe-area-inset-top) - 8px);min-height:320px;background:#fff;border-radius:26px 26px 0 0;display:flex;flex-direction:column;overflow:hidden;transform:translateY(105%);transition:transform .48s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 30px rgba(20,8,45,.2)}
-.viewer-sheet.cell-viewer{height:52vh;height:52dvh;max-height:calc(100dvh - 8px);min-height:260px}\n.overlay.open .viewer-sheet{transform:translateY(0)}
+.viewer-sheet.cell-viewer{height:52vh;height:52dvh;max-height:calc(100dvh - 8px);min-height:260px}
+.overlay.open .viewer-sheet{transform:translateY(0)}
 .topbar{display:flex;align-items:center;justify-content:space-between;color:var(--purple);padding:12px 18px;gap:10px;flex:none;background:#fff}
 .topbar strong{overflow-wrap:anywhere}
 .close{background:#f3edf8;color:var(--purple);box-shadow:none;min-height:40px;width:auto;padding:8px 16px;border-radius:14px;font-size:15px}
@@ -322,7 +323,8 @@ button:active{transform:translateY(1px)}
 <script>
 let barcodeData=[],cellData=[]; const archiveCache=new Map();const $=id=>document.getElementById(id);
 function normCode(v){return v.trim().replace(/\s+/g,'');}function normCell(v){return v.toUpperCase().replace(/^S/,'').replace(/[^0-9-]/g,'').replace(/-+/g,'-').replace(/^-|-$/g,'');}
-async function showImage(item,title,meta){
+async function showImage(item,title,meta,kind='barcode'){
+  $('viewer').querySelector('.viewer-sheet').classList.toggle('cell-viewer',kind==='cell');
   $('viewTitle').textContent=title;$('viewMeta').textContent='Загрузка изображения…';$('viewer').classList.add('open');document.body.style.overflow='hidden';
   try {
     let zip=archiveCache.get(item.archive);
@@ -364,7 +366,7 @@ function searchCell(){
   const exact=cellData.find(x=>normCell(String(x.address))===q);
   if(!exact){$('cellResults').innerHTML='<div class="empty">Ячейка не найдена.</div>';return;}
   $('cellResults').innerHTML='';
-  showImage(exact,'Ячейка '+exact.address,'');
+  showImage(exact,'Ячейка '+exact.address,'','cell');
 }
 $('barcodeInput').addEventListener('input',renderBarcode);
 $('barcodeBtn').onclick=searchBarcode;
