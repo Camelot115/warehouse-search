@@ -65,15 +65,17 @@ button:active{transform:translateY(1px)}
 .result strong{display:block}.result small{color:var(--muted)}
 .result button{padding:10px 14px;min-height:42px;width:auto;font-size:15px;border-radius:12px}
 .empty{padding:13px 3px;color:#9b245f;font-weight:600}
-.overlay{position:fixed;inset:0;background:rgba(28,10,57,.97);z-index:10;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s ease,visibility .24s ease}
-.overlay.open{opacity:1;visibility:visible;pointer-events:auto}
-.topbar{display:flex;align-items:center;justify-content:space-between;color:#fff;padding:12px 2px;gap:10px;flex:none}
+.overlay,.group-overlay{position:fixed;inset:0;background:rgba(28,10,57,.78);z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:0 10px env(safe-area-inset-bottom);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s ease,visibility .24s ease}
+.overlay.open,.group-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
+.viewer-sheet{width:min(1100px,100%);height:52vh;max-height:52vh;min-height:250px;background:#fff;border-radius:26px 26px 0 0;display:flex;flex-direction:column;overflow:hidden;transform:translateY(105%);transition:transform .48s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 30px rgba(20,8,45,.2)}
+.overlay.open .viewer-sheet{transform:translateY(0)}
+.topbar{display:flex;align-items:center;justify-content:space-between;color:var(--purple);padding:12px 18px;gap:10px;flex:none;background:#fff}
 .topbar strong{overflow-wrap:anywhere}
-.close{background:#fff;color:var(--purple);box-shadow:none;min-height:44px;width:auto;padding:9px 17px;border-radius:14px;font-size:16px}
-.picture{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;transform:translateY(42vh);opacity:0;transition:transform .48s cubic-bezier(.2,.8,.2,1),opacity .3s ease}
-.overlay.open .picture{transform:translateY(0);opacity:1}
+.close{background:#f3edf8;color:var(--purple);box-shadow:none;min-height:40px;width:auto;padding:8px 16px;border-radius:14px;font-size:15px}
+.picture{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 14px;background:#fff}
 .picture img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:8px}
-.overlay .meta{color:#eee5fa;text-align:center;padding:10px 0 14px;font-size:14px;flex:none}
+.overlay .meta{color:var(--muted);text-align:center;padding:8px 16px 13px;font-size:14px;flex:none;background:#fff}
+
 @media(max-width:600px){
  .site-top{height:112px;padding:14px 22px}
  .brandmark{width:54px;height:54px;border-width:6px;font-size:38px}
@@ -230,7 +232,7 @@ button:active{transform:translateY(1px)}
 }
 .group-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
 .group-sheet{
-  width:min(1100px,100%);height:94vh;max-height:94vh;background:#fff;color:var(--ink);
+  width:min(1100px,100%);height:52vh;max-height:52vh;background:#fff;color:var(--ink);
   border-radius:28px 28px 0 0;padding:14px 22px 22px;
   display:flex;flex-direction:column;min-height:300px;overflow:hidden;
   transform:translateY(105%);transition:transform .48s cubic-bezier(.2,.8,.2,1);
@@ -255,36 +257,40 @@ button:active{transform:translateY(1px)}
 }
 .group-tab.active{background:#35146f;color:#fff}
 .group-table-wrap{overflow:auto;min-height:0;flex:1;border:1px solid #e8e0ef;border-radius:12px}
-.group-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
-.group-table th{position:sticky;top:0;background:#35146f;color:#fff;text-align:left;padding:11px 12px;font-size:13px;letter-spacing:.02em;z-index:1}
-.group-table td{padding:10px 12px;border-bottom:1px solid #e8e0ef;vertical-align:top;overflow-wrap:anywhere}
+.group-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:20px}
+.group-table th{position:sticky;top:0;background:#35146f;color:#fff;text-align:center;padding:16px 12px;font-size:17px;letter-spacing:.02em;z-index:1}
+.group-table td{padding:16px 12px;border-bottom:1px solid #e8e0ef;vertical-align:middle;overflow-wrap:anywhere;text-align:center}
 .group-table tr:nth-child(even) td{background:#faf7fd}
-.group-table th:first-child,.group-table td:first-child{width:13%;font-weight:800;color:#32136f}
-.group-table th:nth-child(2),.group-table td:nth-child(2){width:61%}
-.group-table th:last-child,.group-table td:last-child{width:26%;white-space:nowrap}
+.group-table th:first-child,.group-table td:first-child{width:13%;font-weight:800;color:#32136f;text-align:center}
+.group-table th:nth-child(2),.group-table td:nth-child(2){width:57%;text-align:center}
+.group-table th:last-child,.group-table td:last-child{width:30%;white-space:nowrap;text-align:center}
 .group-empty{padding:22px;text-align:center;color:#786b8e}
 @media(max-width:600px){
  .group-select{min-height:49px;height:49px;border:2px solid #d1c5e4;border-radius:15px;padding:8px 40px 8px 11px;font-size:16px}
  .group-overlay{padding-left:0;padding-right:0}
- .group-sheet{height:94vh;max-height:94vh;border-radius:22px 22px 0 0;padding:11px 12px calc(14px + env(safe-area-inset-bottom))}
+ .group-sheet{height:52vh;max-height:52vh;min-height:245px;border-radius:22px 22px 0 0;padding:11px 12px calc(14px + env(safe-area-inset-bottom))}
  .group-sheet-head{margin-bottom:8px}
  .group-sheet-title{font-size:21px}
  .group-sheet-subtitle{font-size:12px}
  .group-tabs{gap:6px;padding-bottom:8px;overflow:visible;flex-wrap:wrap}
  .group-tab{flex:0 1 auto;min-height:36px;padding:8px 10px;font-size:12px;border-radius:10px;white-space:normal}
- .group-table{font-size:13px}
- .group-table th{padding:9px 7px;font-size:11px}
- .group-table td{padding:9px 7px}
+ .group-table{font-size:18px}
+ .group-table th{padding:13px 7px;font-size:15px}
+ .group-table td{padding:14px 7px}
  .group-table th:first-child,.group-table td:first-child{width:13%}
  .group-table th:nth-child(2),.group-table td:nth-child(2){width:57%}
  .group-table th:last-child,.group-table td:last-child{width:30%}
 }
 
+
+.autocomplete-item{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font-size:16px;text-align:left;box-shadow:none;white-space:normal}
+.autocomplete-item small{display:block;color:var(--muted);font-size:13px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.autocomplete-item:active{background:#f5eef9}
 </style></head><body>
 <div class="site-top"><img src="header_aprel.png" alt="Аптека Апрель"></div>
 <main>
-<section class="panel"><h2><span class="section-icon">▥</span>Поиск штрихкода товара</h2><div class="searchrow"><input id="barcodeInput" inputmode="numeric" autocomplete="off" placeholder="Введите код товара"><button id="barcodeBtn">Найти</button></div><div class="hint">Введите код товара. Если найдено несколько вариантов, выберите нужный.</div><div id="barcodeResults" class="results"></div></section>
-<section class="panel"><h2><span class="section-icon">▦</span>Поиск складской ячейки</h2><div class="searchrow"><input id="cellInput" autocomplete="off" placeholder="Например, 01-01-01"><button id="cellBtn">Найти</button></div><div class="hint">Вводите только цифры через дефис, без буквы S.</div><div id="cellResults" class="results"></div></section>
+<section class="panel"><h2><span class="section-icon">▥</span>Поиск штрихкода товара</h2><div class="searchrow"><input id="barcodeInput" inputmode="numeric" autocomplete="off" placeholder="Введите код товара"><button id="barcodeBtn">Найти</button></div><div class="hint">Введите код товара. Если найдено несколько вариантов, выберите нужный.</div><div id="barcodeSuggestions" class="results"></div><div id="barcodeResults" class="results"></div></section>
+<section class="panel"><h2><span class="section-icon">▦</span>Поиск складской ячейки</h2><div class="searchrow"><input id="cellInput" autocomplete="off" placeholder="Например, 01-01-01"><button id="cellBtn">Найти</button></div><div class="hint">Вводите только цифры через дефис, без буквы S.</div><div id="cellSuggestions" class="results"></div><div id="cellResults" class="results"></div></section>
 
 <section class="panel">
   <h2><span class="section-icon">▤</span>Группы расстановки</h2>
@@ -295,7 +301,7 @@ button:active{transform:translateY(1px)}
 </section>
 
 </main>
-<div class="overlay" id="viewer" role="dialog" aria-modal="true"><div class="topbar"><strong id="viewTitle"></strong><button class="close" id="closeViewer">Закрыть</button></div><div class="picture"><img id="viewImage" alt="Результат поиска"></div><div class="meta" id="viewMeta"></div></div>
+<div class="overlay" id="viewer" role="dialog" aria-modal="true"><section class="viewer-sheet"><div class="topbar"><strong id="viewTitle"></strong><button class="close" id="closeViewer">Закрыть</button></div><div class="picture"><img id="viewImage" alt="Результат поиска"></div><div class="meta" id="viewMeta"></div></section></div>
 
 <div class="group-overlay" id="groupOverlay" role="dialog" aria-modal="true" aria-label="Ячейки группы расстановки">
   <section class="group-sheet">
@@ -327,30 +333,39 @@ async function showImage(item,title,meta){
 }
 function closeImage(){$('viewer').classList.remove('open');$('viewImage').removeAttribute('src');const u=$('viewImage').dataset.url;if(u){URL.revokeObjectURL(u);delete $('viewImage').dataset.url;}document.body.style.overflow='';}
 $('closeViewer').onclick=closeImage;$('viewer').addEventListener('click',e=>{if(e.target===$('viewer'))closeImage()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeImage()});
+
 function renderBarcode(){
-  let q=normCode($('barcodeInput').value),box=$('barcodeResults');
-  box.innerHTML='';
+  let q=normCode($('barcodeInput').value),box=$('barcodeResults'),suggest=$('barcodeSuggestions');
+  box.innerHTML='';suggest.innerHTML='';
   if(!q)return;
-  let found=barcodeData.filter(x=>String(x.code)===q);
-  if(!found.length){
-    box.innerHTML='<div class="empty">Товар с таким кодом не найден.</div>';
-    return;
-  }
-  // Если код встречается несколько раз, открываем первый найденный вариант.
-  showImage(found[0],'Штрихкод '+found[0].code,found[0].name||'');
+  let found=barcodeData.filter(x=>String(x.code).includes(q)).slice(0,12);
+  if(!found.length){suggest.innerHTML='<div class="empty">Совпадений пока нет.</div>';return;}
+  found.forEach(item=>{
+    const b=document.createElement('button');b.type='button';b.className='autocomplete-item';
+    const name=item.name||'Название не указано';
+    b.innerHTML='';
+    const strong=document.createElement('strong');strong.textContent=item.code;
+    const small=document.createElement('small');small.textContent=name;
+    b.append(strong,small);
+    b.onclick=()=>{ $('barcodeInput').value=item.code; suggest.innerHTML=''; showImage(item,'Штрихкод '+item.code,name); };
+    suggest.appendChild(b);
+  });
 }
 function renderCell(){
-  let q=normCell($('cellInput').value),box=$('cellResults');
-  box.innerHTML='';
+  let q=normCell($('cellInput').value),box=$('cellResults'),suggest=$('cellSuggestions');
+  box.innerHTML='';suggest.innerHTML='';
   if(!q)return;
-  let found=cellData.filter(x=>x.address===q);
-  if(!found.length){
-    box.innerHTML='<div class="empty">Ячейка с таким адресом не найдена.</div>';
-    return;
-  }
-  showImage(found[0],'Ячейка '+found[0].address,'');
+  let digits=q.replace(/\D/g,'');
+  let found=cellData.filter(x=>String(x.address).replace(/\D/g,'').includes(digits)).slice(0,12);
+  if(!found.length){suggest.innerHTML='<div class="empty">Совпадений пока нет.</div>';return;}
+  found.forEach(item=>{
+    const b=document.createElement('button');b.type='button';b.className='autocomplete-item';
+    b.textContent=item.address;
+    b.onclick=()=>{ $('cellInput').value=item.address; suggest.innerHTML=''; showImage(item,'Ячейка '+item.address,''); };
+    suggest.appendChild(b);
+  });
 }
-$('barcodeBtn').onclick=renderBarcode;$('cellBtn').onclick=renderCell;$('barcodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')renderBarcode()});$('cellInput').addEventListener('keydown',e=>{if(e.key==='Enter')renderCell()});
+$('barcodeInput').addEventListener('input',renderBarcode);$('cellInput').addEventListener('input',renderCell);$('barcodeBtn').onclick=renderBarcode;$('cellBtn').onclick=renderCell;$('barcodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')renderBarcode()});$('cellInput').addEventListener('keydown',e=>{if(e.key==='Enter')renderCell()});
 Promise.all([fetch('barcodes.json').then(r=>{if(!r.ok)throw Error('barcodes');return r.json()}),fetch('cells.json').then(r=>{if(!r.ok)throw Error('cells');return r.json()})]).then(([b,c])=>{barcodeData=b;cellData=c;}).catch(()=>{document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="panel">Не удалось загрузить поисковые данные. Обновите страницу позже.</div>')});
 
 let groupData=null;
@@ -400,8 +415,10 @@ function renderGroupTable(){
   const tbody=document.createElement('tbody');
   rows.forEach(item=>{
     const tr=document.createElement('tr');
-    [item.row,item.columns,item.levels].forEach(value=>{
-      const td=document.createElement('td');td.textContent=value;tr.appendChild(td);
+    [item.row,item.columns,item.levels].forEach((value,index)=>{
+      const td=document.createElement('td');
+      td.textContent=index===1?String(value).replace(/_/g,'…'):value;
+      tr.appendChild(td);
     });
     tbody.appendChild(tr);
   });
